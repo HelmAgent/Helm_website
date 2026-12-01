@@ -157,7 +157,12 @@ const swebenchComparisonRows = computed(() => [
     passRate: '84.0% (Avg 81.0% ± 4.2%)',
     patchHealth: t('100% 有效补丁 (100/100)', '100% 有効パッチ (100/100)', '100% Valid Patches (100/100)'),
     costPerTask: t('¥0.21–¥0.24 / 题 (解决 ¥0.27)', '¥0.21–¥0.24 / 問 (解決 ¥0.27)', '~$0.03 / task (¥0.27 / solved)'),
-    privacy: t('100% 断网沙箱 · 支持本机/内网', '100% 通信遮断 · ローカル/社内LAN', '100% Air-Gapped · Local/LAN Ready')
+    privacy: t('100% 断网沙箱 · 支持本机/内网', '100% 通信遮断 · ローカル/社内LAN', '100% Air-Gapped · Local/LAN Ready'),
+    sources: [
+      { label: t('实测报告', '実証レポート', 'Full Report'), url: '/benchmarks/swebench-mini-v1', internal: true },
+      { label: 'Verified Mini (HF)', url: 'https://huggingface.co/datasets/MariusHobbhahn/swe-bench-verified-mini' },
+      { label: 'DeepSeek-V4.1-Flash', url: 'https://www.deepseek.com/en/news/deepseek-v4-1-flash/' }
+    ]
   },
   {
     isHelm: false,
@@ -167,37 +172,61 @@ const swebenchComparisonRows = computed(() => [
     passRate: '82.0% (McNemar p = 1.00)',
     patchHealth: t('96.0% (2 题步数耗尽空补丁)', '96.0% (2問ステップ枯渇で空)', '96.0% (2 step-exhausted empty)'),
     costPerTask: t('¥0.14 / 题 (纯单步 Bash)', '¥0.14 / 問 (最小 Bash のみ)', '~$0.02 / task (minimal bash)'),
-    privacy: t('研究用 CLI 脚本，无桌面工作台与门禁', '研究用 CLI（GUI・権限保護なし）', 'CLI script; no desktop workbench')
+    privacy: t('研究用 CLI 脚本，无桌面工作台与门禁', '研究用 CLI（GUI・権限保護なし）', 'CLI script; no desktop workbench'),
+    sources: [
+      { label: 'swebench.com', url: 'https://www.swebench.com/' },
+      { label: 'mini-SWE-agent', url: 'https://github.com/SWE-agent/mini-swe-agent' },
+      { label: t('配对证据', '対照証跡', 'Paired Data'), url: 'https://github.com/HelmAgent/Helm_website/tree/main/docs/public/benchmarks/swebench-mini-v1' }
+    ]
   },
   {
     isHelm: false,
     name: 'Claude Code (Sonnet / Opus 4.x)',
-    tag: t('Anthropic 官方公开成绩', 'Anthropic 公式公開スコア', 'Anthropic Official Benchmark'),
+    tag: t('Anthropic 官方公开成绩（标准 Bash + 编辑脚手架）', 'Anthropic 公式公開スコア（標準 Bash+編集）', 'Anthropic Official Benchmark (Bash + Edit)'),
     dataset: 'Verified Full (n=500)',
-    passRate: '77.2% – 85.8%+',
+    passRate: '77.2% – 87.6%',
     patchHealth: t('未公开空补丁与定位漏斗明细', '空パッチ率・特定率非公開', 'Empty-patch breakdown undisclosed'),
     costPerTask: t('约 ¥5.8 – ¥18+ / 题', '約 ¥5.8 – ¥18+ / 問', '$0.80 – $2.50+ / task'),
-    privacy: t('强制上传海外云端，不支持内网', '海外クラウド必須・閉域網不可', 'Cloud only; no air-gapped LAN')
+    privacy: t('强制上传海外云端，不支持内网', '海外クラウド必須・閉域網不可', 'Cloud only; no air-gapped LAN'),
+    sources: [
+      { label: 'Sonnet 4.5 (77.2%)', url: 'https://www.anthropic.com/news/claude-sonnet-4-5' },
+      { label: 'Opus 4.5 (80.9%)', url: 'https://www.anthropic.com/news/claude-opus-4-5' },
+      { label: 'Opus 4.6 (80.8%)', url: 'https://www.anthropic.com/news/claude-opus-4-6' },
+      { label: 'Opus 4.7 (87.6%)', url: 'https://www.anthropic.com/news/claude-opus-4-7' },
+      { label: 'swebench.com', url: 'https://www.swebench.com/' }
+    ]
   },
   {
     isHelm: false,
     name: 'OpenAI Codex (codex-1 / GPT-5.x)',
-    tag: t('OpenAI System Card 公开榜单', 'OpenAI 公式公開スコア', 'OpenAI System Card'),
-    dataset: 'Verified Full (n=500)',
-    passRate: '72.1% – 86.2%',
-    patchHealth: t('codex-1 剔除 23 道不可运行题', '実行不可23問を除外集計', 'codex-1 excludes 23 instances'),
+    tag: t('OpenAI 官方发布页与 System Card（2026-02 起停用 Verified）', 'OpenAI 公式公開スコア（2026-02 評価終了）', 'OpenAI Official & System Card (Retired Feb 2026)'),
+    dataset: 'Verified (n=477 / 500)',
+    passRate: '72.1% – 80.0%',
+    patchHealth: t('codex-1 / GPT-5 剔除 23 道不可运行题 (n=477)', '実行不可23問を除外集計 (n=477)', 'codex-1 / GPT-5 exclude 23 instances (n=477)'),
     costPerTask: t('约 ¥3.6 – ¥11+ / 题', '約 ¥3.6 – ¥11+ / 問', '$0.50 – $1.50+ / task'),
-    privacy: t('强制运行于远程云端容器', 'リモートクラウド容器必須', 'Remote cloud containers only')
+    privacy: t('强制运行于远程云端容器', 'リモートクラウド容器必須', 'Remote cloud containers only'),
+    sources: [
+      { label: 'Codex (72.1%)', url: 'https://openai.com/index/introducing-codex/' },
+      { label: 'GPT-5 (74.9%)', url: 'https://openai.com/index/introducing-gpt-5/' },
+      { label: 'GPT-5.2 (80.0%)', url: 'https://openai.com/index/introducing-gpt-5-2/' },
+      { label: t('停用公告', '終了声明', 'Deprecation'), url: 'https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/' },
+      { label: 'swebench.com', url: 'https://www.swebench.com/' }
+    ]
   },
   {
     isHelm: false,
     name: 'Cursor Autonomous Agent',
-    tag: t('2026 第三方端到端评测快照', '2026 第三者自律モード計測', '2026 Autonomous Snapshot'),
+    tag: t('2026 第三方端到端评测快照（官方改用 CursorBench）', '2026 第三者自律モード計測（公式は CursorBench）', '2026 3rd-Party Snapshot (Official: CursorBench)'),
     dataset: 'Verified Full (n=500)',
-    passRate: '67.0% – 76.8%',
-    patchHealth: t('偏交互配对，长程无人值守易中断', '対話支援中心・長時間実行で中断', 'Interactive focus; batch interrupts'),
+    passRate: '~67.0%',
+    patchHealth: t('未向 swebench.com 提交官方记录，偏交互配对', 'swebench.com 公式提出なし・対話支援中心', 'No official swebench.com submission; interactive focus'),
     costPerTask: t('$20–$40/月 + 按量计费', '$20–$40/月 + 従量課金', '$20–$40/mo + fast requests'),
-    privacy: t('强制经过海外中转服务器', '外部中継サーバー必須', 'Cloud relay required')
+    privacy: t('强制经过海外中转服务器', '外部中継サーバー必須', 'Cloud relay required'),
+    sources: [
+      { label: 'Presenc AI (~67%)', url: 'https://presenc.ai/research/coding-agent-benchmarks-2026' },
+      { label: 'CursorBench', url: 'https://cursor.com/cursorbench' },
+      { label: t('评测方法', '評価手法', 'Methodology'), url: 'https://cursor.com/blog/cursorbench' }
+    ]
   }
 ])
 
@@ -312,7 +341,7 @@ const fullStackAblations = computed(() => [
             <div class="hl-sheet-block">
               <div class="hl-sheet-block-head">
                 <h4>{{ t('2026 主流 Coding Agent 公开成绩与同模型 1:1 受控对标', '2026年 主要 Coding Agent 比較＆同一モデル対照実験', '2026 Coding Agent Comparison & 1:1 Controlled Reference') }}</h4>
-                <span class="hl-pill-tag is-ok">{{ t('严格区分 n=50 与 n=500 口径', 'n=50 / n=500 明記', 'n=50 vs n=500 Disclosed') }}</span>
+                <span class="hl-pill-tag is-ok">{{ t('严格区分 n=50 与 n=500 · 点击来源直达核验', 'n=50 / n=500 明記 · 出典リンク検証可', 'n=50 vs n=500 · Click Sources to Verify') }}</span>
               </div>
               <div class="hl-sheet-table-wrap">
                 <table class="hl-sheet-table hl-tabular">
@@ -331,6 +360,20 @@ const fullStackAblations = computed(() => [
                       <td>
                         <strong>{{ row.name }}</strong>
                         <small>{{ row.tag }}</small>
+                        <div v-if="row.sources?.length" class="hl-source-links">
+                          <a
+                            v-for="src in row.sources"
+                            :key="src.url"
+                            class="hl-source-link"
+                            :href="src.internal ? `${prefix}${src.url}` : src.url"
+                            :target="src.internal ? undefined : '_blank'"
+                            :rel="src.internal ? undefined : 'noopener noreferrer'"
+                            @click="src.internal ? ($event.preventDefault(), go(`${prefix}${src.url}`)) : undefined"
+                          >
+                            <span>{{ src.label }}</span>
+                            <span class="hl-source-arrow" aria-hidden="true">{{ src.internal ? '→' : '↗' }}</span>
+                          </a>
+                        </div>
                       </td>
                       <td><code>{{ row.dataset }}</code></td>
                       <td class="is-score">{{ row.passRate }}</td>
@@ -343,12 +386,12 @@ const fullStackAblations = computed(() => [
               </div>
               <div class="hl-sheet-note">
                 <p>
-                  <strong>{{ t('统计检验与样本透明声明：', '統計検定・評価スコープ注記：', 'Methodology & McNemar Note:') }}</strong>
+                  <strong>{{ t('统计检验、样本口径与真实来源说明：', '統計検定・評価スコープ＆出典注記：', 'Methodology, McNemar & Verified Sources:') }}</strong>
                   {{
                     t(
-                      'Helm 两轮独立运行（84.0% / 78.0%，均值 81.0%）与同模型同题集官方 mini-SWE-agent（82.0%）在配对精确 McNemar 检验下 p = 1.00 / p = 0.7266（统计打平），但 Helm 在全部 100 题次中达成 100% 非空有效补丁（官方参照组出现 2 题步数耗尽空补丁）。Claude Code / Codex / Cursor 分数为公开 n=500 全量集参考值，不直接等同 n=50 百分比。',
-                      'Helm 2回実行（平均 81.0%）と同一モデル公式 mini-SWE-agent（82.0%）は厳密 McNemar 検定で p = 1.00（統計的同等）ですが、Helm は計100問すべてで有効非空パッチ 100% を達成しました（参照群は2問が空パッチ）。n=500 公開値は参考併記です。',
-                      'Helm (84.0% / 78.0%) ties statistically with same-model official mini-SWE-agent (82.0%, McNemar p = 1.00) while achieving 100% (100/100) valid patches vs. 96.0% (2 step-exhausted empties). Public n=500 scores are shown with explicit scope labels.'
+                      'Helm 两轮独立运行（84.0% / 78.0%，均值 81.0%）与同模型同题集官方 mini-SWE-agent（82.0%）在配对精确 McNemar 检验下 p = 1.00 / p = 0.7266（统计打平），但 Helm 在全部 100 题次中达成 100% 非空有效补丁（官方参照组出现 2 题步数耗尽空补丁）。Claude / OpenAI / Cursor 均为公开 n=477–500 参考值（OpenAI 自 2026-02 起停用 SWE-bench Verified，Cursor 官方改用 CursorBench），不直接等同 n=50 百分比；点击每行下方蓝色来源标签可直接打开官方发布页或榜单原文核验。',
+                      'Helm 2回実行（平均 81.0%）と同一モデル公式 mini-SWE-agent（82.0%）は厳密 McNemar 検定で p = 1.00（統計的同等）ですが、Helm は計100問すべてで有効非空パッチ 100% を達成しました（参照群は2問が空パッチ）。他社公開値は参考併記であり、各行の出典リンクから公式発表・リーダーボード原文を直接検証できます。',
+                      'Helm (84.0% / 78.0%) ties statistically with same-model official mini-SWE-agent (82.0%, McNemar p = 1.00) while achieving 100% (100/100) valid patches vs. 96.0% (2 step-exhausted empties). Public n=477–500 scores are shown for reference only (OpenAI retired SWE-bench Verified in Feb 2026; Cursor evaluates via CursorBench). Click any source chip in each row to inspect the primary page directly.'
                     )
                   }}
                 </p>
@@ -749,6 +792,10 @@ const fullStackAblations = computed(() => [
   line-height: 1.5;
 }
 
+.hl-sheet-table td:first-child {
+  min-width: 255px;
+}
+
 .hl-sheet-table tbody tr:last-child td {
   border-bottom: 0;
 }
@@ -764,6 +811,42 @@ const fullStackAblations = computed(() => [
   margin-top: 2px;
   font-size: 11.5px;
   color: var(--hl-ink-4);
+}
+
+.hl-source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.hl-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: var(--hl-radius-pill);
+  border: 1px solid var(--hl-accent-border);
+  background-color: var(--hl-surface);
+  color: var(--hl-accent);
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.45;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 140ms var(--hl-ease), border-color 140ms var(--hl-ease), color 140ms var(--hl-ease);
+}
+
+.hl-source-link:hover {
+  background-color: var(--hl-accent);
+  border-color: var(--hl-accent);
+  color: var(--hl-on-ink);
+}
+
+.hl-source-arrow {
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0.85;
 }
 
 .hl-sheet-table td code {

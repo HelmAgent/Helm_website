@@ -1,7 +1,7 @@
 # 代码导航能力升级：对标总报告（FINAL_REPORT，Step 4B 全量结项版）
 
-> **更新时间**：2026-11-10（北京时间）｜**被测基线**：HYN Agent（backend `7748b1e` → 后置修复提交 `779dd59`）+ DeepSeek-V4.1-Flash（目录 ID `deepseek-flash`）
-> **评测集**：SWE-bench Verified Mini（`MariusHobbhahn/swe-bench-verified-mini`，`split=test`，`n=50`，`django/django` 25 题 + `sphinx-doc/sphinx` 25 题，SHA-256 `cafe0f03f7f6db13...`）
+> **更新时间**：2026-11-10（北京时间）｜**被测基线**：HYN Agent（backend `7748b1e` → 后置修复提交 `779dd59`）+ [DeepSeek-V4.1-Flash](https://www.deepseek.com/en/news/deepseek-v4-1-flash/)（目录 ID `deepseek-flash`）
+> **评测集**：SWE-bench Verified Mini（[`MariusHobbhahn/swe-bench-verified-mini`](https://huggingface.co/datasets/MariusHobbhahn/swe-bench-verified-mini)，`split=test`，`n=50`，`django/django` 25 题 + `sphinx-doc/sphinx` 25 题，SHA-256 `cafe0f03f7f6db13...`）
 > **已完成全部 4 组运行**：
 > 1. `hyn_flash_r1`（首轮 T1→T2→T3 全量 50 题，发现 `7985` 联网泄漏并驱动后置修复 `779dd59`）
 > 2. `hyn_flash_r1_clean`（在 `779dd59` 全程 `--network none` 下重跑 `sphinx-doc__sphinx-7985` 并合入其余 49 道干净题目，构成首轮无泄漏全量 50 题基线）
@@ -58,7 +58,7 @@
 
 ## 2. 首轮有效性问题的后置修复与复测验证（提交 `779dd59`）
 
-在首轮 `hyn_flash_r1` 分析中发现的工程与有效性问题，已通过提交 [`779dd59`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/swebench_mini/container.py) 完成修复，并在 `hyn_flash_r1_clean` 与 `hyn_flash_r2` 中得到完整验证：
+在首轮 `hyn_flash_r1` 分析中发现的工程与有效性问题，已通过后端提交 `779dd59`（改动 `hyn_agent_backend/benchmarks/swebench_mini/container.py`，冻结哈希记录见 [`hyn_flash_r2_manifest.json`](https://github.com/HelmAgent/Helm_website/blob/main/docs/public/benchmarks/swebench-mini-v1/hyn_flash_r2_manifest.json)）完成修复，并在 `hyn_flash_r1_clean` 与 `hyn_flash_r2` 中得到完整验证：
 
 ### 2.1 `sphinx-doc__sphinx-7985` 断网重跑与干净解决验证
 - **问题回顾**：首轮 `hyn_flash_r1` 中因 `DEFAULT_NETWORK_ALLOWLIST` 同时作用于 Agent 运行期容器，`sphinx-doc__sphinx-7985` 在第 9–14 步通过 `pip download sphinx==3.3.0` 与 `git clone` 获取了上游提交。
@@ -232,15 +232,15 @@
 
 | 系统（脚手架 + 模型） | 评测集与样本量 | % Resolved (Pass@1) | 95% CI / 多轮波动 | 单题平均成本 | 数据来源与核验状态 |
 |---|---|---:|---:|---:|---|
-| **HYN Agent + DeepSeek-V4.1-Flash（`hyn_flash_r1_clean`）** | **Verified Mini, n=50** | **84.00% (42/50)** | **[71.49%, 91.66%]** | **¥0.243（错峰）** | **本报告实测（全断网干净基线）** |
-| **HYN Agent + DeepSeek-V4.1-Flash（两轮均值 `r1_clean + r2`）** | **Verified Mini, n=50 × 2** | **81.00% (40.5/50)** | **± 4.24% (SD)** | **¥0.226（错峰均值）** | **本报告实测（2 轮 × 50 题）** |
-| **HYN Agent + DeepSeek-V4.1-Flash（`hyn_flash_r2`）** | **Verified Mini, n=50** | **78.00% (39/50)** | **[64.76%, 87.25%]** | **¥0.208（错峰）** | **本报告实测（`779dd59` 全新跑）** |
-| **mini-SWE-agent + DeepSeek-V4.1-Flash（`mini_swe_flash_r1`）** | **Verified Mini, n=50** | **82.00% (41/50)** | **[69.20%, 90.23%]** | **¥0.136（错峰重算）** | **本报告实测（同模型同题集参照组）** |
-| DeepSeek-V4-Pro（厂商公布成绩） | Verified, n=500 | 80.6% | — | — | 公开榜单检索摘要 |
-| mini-SWE-agent v2.0.0 + Claude 4.5 Opus (high) | Verified, n=500 | 76.8% | — | — | swebench.com bash-only 检索摘要 |
-| mini-SWE-agent v2.0.0 + Gemini 3 Flash (high) | Verified, n=500 | 75.8% | — | — | swebench.com bash-only 检索摘要 |
-| mini-SWE-agent v2.0.0 + MiniMax M2.5 (high) | Verified, n=500 | 75.8% | — | — | swebench.com bash-only 检索摘要 |
-| mini-SWE-agent v2.0.0 + Claude 4.6 Opus | Verified, n=500 | 75.6% | — | — | swebench.com bash-only 检索摘要 |
+| **HYN Agent + DeepSeek-V4.1-Flash（`hyn_flash_r1_clean`）** | **Verified Mini, n=50** | **84.00% (42/50)** | **[71.49%, 91.66%]** | **¥0.243（错峰）** | **本报告实测（[公开证据包](https://github.com/HelmAgent/Helm_website/tree/main/docs/public/benchmarks/swebench-mini-v1)）** |
+| **HYN Agent + DeepSeek-V4.1-Flash（两轮均值 `r1_clean + r2`）** | **Verified Mini, n=50 × 2** | **81.00% (40.5/50)** | **± 4.24% (SD)** | **¥0.226（错峰均值）** | **本报告实测（[多轮汇总 JSON](https://github.com/HelmAgent/Helm_website/blob/main/docs/public/benchmarks/swebench-mini-v1/step4b_multirun_analysis.json)）** |
+| **HYN Agent + DeepSeek-V4.1-Flash（`hyn_flash_r2`）** | **Verified Mini, n=50** | **78.00% (39/50)** | **[64.76%, 87.25%]** | **¥0.208（错峰）** | **本报告实测（[`hyn_flash_r2_summary.json`](https://github.com/HelmAgent/Helm_website/blob/main/docs/public/benchmarks/swebench-mini-v1/hyn_flash_r2_summary.json)）** |
+| **[mini-SWE-agent](https://github.com/SWE-agent/mini-swe-agent) + DeepSeek-V4.1-Flash（`mini_swe_flash_r1`）** | **Verified Mini, n=50** | **82.00% (41/50)** | **[69.20%, 90.23%]** | **¥0.136（错峰重算）** | **本报告实测（[`mini_swe_flash_r1_summary.json`](https://github.com/HelmAgent/Helm_website/blob/main/docs/public/benchmarks/swebench-mini-v1/mini_swe_flash_r1_summary.json)）** |
+| DeepSeek-V4-Pro（厂商公布成绩） | Verified, n=500 | 80.6% | — | — | [Hugging Face 官方模型卡（Eval Results）](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro) |
+| mini-SWE-agent v2.0.0 + Claude 4.5 Opus (high) | Verified, n=500 | 76.8% | — | — | [swebench.com Verified / Bash Only 官方榜](https://www.swebench.com/) |
+| mini-SWE-agent v2.0.0 + Gemini 3 Flash (high) | Verified, n=500 | 75.8% | — | — | [swebench.com Verified / Bash Only 官方榜](https://www.swebench.com/) |
+| mini-SWE-agent v2.0.0 + MiniMax M2.5 (high) | Verified, n=500 | 75.8% | — | — | [swebench.com Verified / Bash Only 官方榜](https://www.swebench.com/) |
+| mini-SWE-agent v2.0.0 + Claude 4.6 Opus | Verified, n=500 | 75.6% | — | — | [swebench.com Verified / Bash Only 官方榜](https://www.swebench.com/) |
 
 ---
 
@@ -272,17 +272,17 @@
 
 ## 9. 四组运行全量数据可追溯清单
 
-归档目录：`hyn_agent_backend/benchmarks/results/swebench_mini/`
+公开证据包目录（含 SHA-256 校验清单）：[`docs/public/benchmarks/swebench-mini-v1/`](https://github.com/HelmAgent/Helm_website/tree/main/docs/public/benchmarks/swebench-mini-v1)
 
-| 目录 / 文件路径 | 核心内容说明 |
+| 公开归档文件 | 核心内容说明 |
 |---|---|
-| [`hyn_flash_r1_clean/REPORT.md`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/results/swebench_mini/hyn_flash_r1_clean/REPORT.md) / [`summary.json`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/results/swebench_mini/hyn_flash_r1_clean/summary.json) | 首轮干净全量报告（42/50 = 84.00%），内含 `--compare-runs hyn_flash_r1_clean hyn_flash_r2` 与 `--reference-run mini_swe_flash_r1` 联合统计 |
-| [`hyn_flash_r1_clean/step4b_multirun_analysis.json`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/results/swebench_mini/hyn_flash_r1_clean/step4b_multirun_analysis.json) | **四组运行全量汇总分析包**（含 4 组运行审计、难度分层、`mini_swe_raw` Token/成本还原、多轮均值±SD 与全部配对 McNemar 检验） |
-| [`hyn_flash_r2/REPORT.md`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/results/swebench_mini/hyn_flash_r2/REPORT.md) / [`summary.json`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/results/swebench_mini/hyn_flash_r2/summary.json) | 第 2 轮全量正式报告（39/50 = 78.00%，成本 ¥10.3944，缓存命中率 97.62%） |
-| [`hyn_flash_r2/gate_canary.json`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/results/swebench_mini/hyn_flash_r2/gate_canary.json) / [`gate_full.json`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/results/swebench_mini/hyn_flash_r2/gate_full.json) | 第 2 轮 T1 与 T3 工程闸门（全部无警告 `PASS`） |
-| [`hyn_flash_r2/classifications.json`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/results/swebench_mini/hyn_flash_r2/classifications.json) / [`review_sheet.csv`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/results/swebench_mini/hyn_flash_r2/review_sheet.csv) | 第 2 轮 11 道未解决题的 Kimi K3.1 Pro 多票归类结果（两次评审自一致率 100%，`L3=0`） |
-| [`hyn_flash_r2/blind_review_labels.json`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/results/swebench_mini/hyn_flash_r2/blind_review_labels.json) | 第 2 轮 11 道未解决题盲评标签（SHA-256 `F8419945A9D12887DA3DA8A949311D9FCB8698E26842A4CC4D47F374A1DDE24D`） |
-| [`hyn_flash_r2/blind_review_agreement.json`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/results/swebench_mini/hyn_flash_r2/blind_review_agreement.json) | 第 2 轮盲评一致性检验明细（7 类严格一致 9/11 = 81.82%，宽松一致 11/11 = 100.00%） |
-| [`hyn_flash_r2/step4b_analysis.json`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/results/swebench_mini/hyn_flash_r2/step4b_analysis.json) | 第 2 轮轨迹审计与多轮对比数据 |
-| [`mini_swe_flash_r1/REPORT.md`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/results/swebench_mini/mini_swe_flash_r1/REPORT.md) / [`summary.json`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/results/swebench_mini/mini_swe_flash_r1/summary.json) | 同模型 `mini-SWE-agent` 参照组报告（41/50 = 82.00%）与 `mini_swe_raw/*.traj.json` 原始轨迹 |
-| [`hyn_flash_r1/`](https://github.com/HelmAgent/Helm_website/blob/main/hyn_agent_backend/benchmarks/results/swebench_mini/hyn_flash_r1) | 首轮原始运行归档（含 `blind_review_labels.json`、`blind_review_agreement.json`、`step4b_analysis.json`、`REVIEWER_NOTES.md`） |
+| [`manifest.json`](https://github.com/HelmAgent/Helm_website/blob/main/docs/public/benchmarks/swebench-mini-v1/manifest.json) | 证据包总清单与全量文件 SHA-256 摘要（支持官网在线 WebCrypto 一键验签） |
+| [`REPORT.md`](https://github.com/HelmAgent/Helm_website/blob/main/docs/public/benchmarks/swebench-mini-v1/REPORT.md) | 本评测完整结项报告正文（Step 4B 四组运行全量对标与盲评分析） |
+| [`step4b_multirun_analysis.json`](https://github.com/HelmAgent/Helm_website/blob/main/docs/public/benchmarks/swebench-mini-v1/step4b_multirun_analysis.json) | **四组运行全量汇总分析包**（含 4 组运行审计、难度分层、`mini_swe_raw` Token/成本还原、多轮均值±SD 与全部配对 McNemar 检验） |
+| [`hyn_flash_r1_clean_summary.json`](https://github.com/HelmAgent/Helm_website/blob/main/docs/public/benchmarks/swebench-mini-v1/hyn_flash_r1_clean_summary.json) / [`hyn_flash_r1_clean_manifest.json`](https://github.com/HelmAgent/Helm_website/blob/main/docs/public/benchmarks/swebench-mini-v1/hyn_flash_r1_clean_manifest.json) | 首轮干净全量汇总与运行清单（42/50 = 84.00%，含 `--compare-runs` 与 `--reference-run` 联合统计） |
+| [`hyn_flash_r1_blind_review_agreement.json`](https://github.com/HelmAgent/Helm_website/blob/main/docs/public/benchmarks/swebench-mini-v1/hyn_flash_r1_blind_review_agreement.json) | 首轮 8 道未解决题盲评一致性检验明细（严格一致 7/8 = 87.50%，宽松一致 8/8 = 100.00%） |
+| [`hyn_flash_r2_summary.json`](https://github.com/HelmAgent/Helm_website/blob/main/docs/public/benchmarks/swebench-mini-v1/hyn_flash_r2_summary.json) / [`hyn_flash_r2_manifest.json`](https://github.com/HelmAgent/Helm_website/blob/main/docs/public/benchmarks/swebench-mini-v1/hyn_flash_r2_manifest.json) | 第 2 轮全量正式汇总与运行清单（39/50 = 78.00%，成本 ¥10.3944，缓存命中率 97.62%，后端提交 `779dd59`） |
+| [`hyn_flash_r2_blind_review_agreement.json`](https://github.com/HelmAgent/Helm_website/blob/main/docs/public/benchmarks/swebench-mini-v1/hyn_flash_r2_blind_review_agreement.json) | 第 2 轮 11 道未解决题盲评一致性检验明细（7 类严格一致 9/11 = 81.82%，宽松一致 11/11 = 100.00%） |
+| [`mini_swe_flash_r1_summary.json`](https://github.com/HelmAgent/Helm_website/blob/main/docs/public/benchmarks/swebench-mini-v1/mini_swe_flash_r1_summary.json) | 同模型 `mini-SWE-agent` 参照组汇总（41/50 = 82.00%） |
+
+> 注：原始逐题容器轨迹、工程闸门中间文件（`gate_canary.json` / `gate_full.json`）及 Kimi 评审中间表保留在本地后端工程归档目录 `hyn_agent_backend/benchmarks/results/swebench_mini/` 中，以上 10 份公开摘要与校验文件已同步托管于 GitHub 公开仓库供外部复核。
